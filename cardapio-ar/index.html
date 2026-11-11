@@ -1,0 +1,315 @@
+<title>Cardápio AR</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+/* Layout: lista vertical de pratos em cartões horizontais; toque abre uma folha com o modelo 3D grande e o botão de AR. */
+:root {
+  --bg: #f2f4f0;
+  --surface: #ffffff;
+  --surface-2: #e7ebe5;
+  --ink: #15221f;
+  --ink-soft: #55645f;
+  --line: #d5dcd3;
+  --accent: #d9391f;
+  --accent-ink: #ffffff;
+  --stage: #dfe6dd;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1917; --surface: #15262a; --surface-2: #1d3135; --ink: #eaf1ed; --ink-soft: #9fb3ac;
+    --line: #28403f; --accent: #ff6a4d; --accent-ink: #1a0a06; --stage: #1c3034; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1917; --surface: #15262a; --surface-2: #1d3135; --ink: #eaf1ed; --ink-soft: #9fb3ac;
+  --line: #28403f; --accent: #ff6a4d; --accent-ink: #1a0a06; --stage: #1c3034; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 9vw, 48px); line-height: 1; margin: 0; text-wrap: balance; letter-spacing: -.02em; }
+.lede { margin: 0; color: var(--ink-soft); max-width: 46ch; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; font: 500 14px var(--font-body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.list { display: grid; gap: 12px; }
+.card {
+  display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%;
+  text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
+  padding: 10px 14px 10px 10px; cursor: pointer; font: inherit;
+}
+.card:active { transform: scale(.99); }
+.thumb { width: 116px; height: 116px; border-radius: 12px; background: var(--stage); overflow: hidden; position: relative; }
+.thumb model-viewer { width: 100%; height: 100%; --poster-color: transparent; pointer-events: none; }
+.info { display: grid; gap: 4px; min-width: 0; }
+.cat { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
+.name { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.1; margin: 0; }
+.desc { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tag { font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.note { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+/* Folha de detalhe */
+.sheet { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.sheet[hidden] { display: none; }
+.stage { position: relative; background: var(--stage); min-height: 0; }
+.stage model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+.close {
+  position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px));
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-size: 22px; line-height: 1; cursor: pointer;
+}
+.hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--ink-soft); pointer-events: none; }
+.panel {
+  display: grid; gap: 12px; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.panel-in { max-width: 640px; width: 100%; margin: 0 auto; display: grid; gap: 12px; }
+.panel .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.panel h2 { font-family: var(--font-display); font-weight: 800; font-size: 28px; margin: 0; line-height: 1.05; }
+.panel .price { font-size: 20px; }
+.ar-btn {
+  width: 100%; border: 0; border-radius: 14px; padding: 16px; font: 600 17px var(--font-body); cursor: pointer;
+  background: var(--accent); color: var(--accent-ink);
+}
+.status { min-height: 1.3em; margin: 0; font-size: 13px; color: var(--ink-soft); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .card:active { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Veja antes de pedir</div>
+    <h1>Cardápio AR</h1>
+    <p class="lede">Toque num prato para girar em 3D e colocar do tamanho real em cima da sua mesa, pela câmera do celular.</p>
+  </header>
+  <nav class="chips" id="chips" aria-label="Categorias"></nav>
+  <main class="list" id="list"></main>
+  <p class="note">Pratos e preços de exemplo, só para demonstrar o sistema.</p>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="s-name">
+  <div class="stage">
+    <button class="close" id="close" aria-label="Fechar">&times;</button>
+    <model-viewer id="big" camera-controls auto-rotate auto-rotate-delay="0" touch-action="pan-y"
+      ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" shadow-intensity="1.1" shadow-softness="1"
+      environment-image="neutral" exposure="1.05" camera-orbit="30deg 62deg auto" interaction-prompt="none" alt="">
+      <button slot="ar-button" class="ar-btn" id="arbtn">Ver na minha mesa (AR)</button>
+    </model-viewer>
+    <div class="hint">Arraste para girar · pince para aproximar</div>
+  </div>
+  <div class="panel"><div class="panel-in">
+    <div class="head"><h2 id="s-name"></h2><span class="price" id="s-price"></span></div>
+    <div class="cat" id="s-cat"></div>
+    <p class="desc" id="s-desc" style="margin:0"></p>
+    <p class="status" id="status" role="status"></p>
+  </div></div>
+</div>
+
+<script>
+/* ---------- Gerador de modelos 3D (GLB) feito na hora, sem arquivos externos ---------- */
+function lin(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return c.map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+}
+// Sólido de revolução a partir de um perfil [raio, altura] em cm.
+function lathe(profile, color, o = {}) {
+  const segs = o.segs || 44, ox = o.x || 0, oy = o.y || 0, oz = o.z || 0, sy = o.sy || 1;
+  const n = profile.length, sn = [];
+  for (let i = 0; i < n - 1; i++) {
+    const dr = profile[i + 1][0] - profile[i][0], dy = (profile[i + 1][1] - profile[i][1]);
+    const l = Math.hypot(dr, dy);
+    sn.push(l < 1e-6 ? null : [dy / l, -dr / l]);
+  }
+  const vn = profile.map((_, i) => {
+    let a = 0, b = 0;
+    [sn[i - 1], sn[i]].forEach(s => { if (s) { a += s[0]; b += s[1]; } });
+    const l = Math.hypot(a, b) || 1;
+    return [a / l, b / l];
+  });
+  const pos = [], nor = [], idx = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j <= segs; j++) {
+      const t = (j / segs) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      pos.push(profile[i][0] * c + ox, profile[i][1] * sy + oy, profile[i][0] * s + oz);
+      nor.push(vn[i][0] * c, vn[i][1], vn[i][0] * s);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < segs; j++) {
+    const a = i * (segs + 1) + j, b = a + 1, c = a + segs + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  return { pos, nor, idx, color: lin(color), rough: o.rough == null ? 0.7 : o.rough, metal: o.metal || 0 };
+}
+function disc(r, h, y, color, o = {}) { return lathe([[0, y], [r, y], [r, y + h], [0, y + h]], color, o); }
+function ball(rx, ry, color, o = {}) {
+  const p = [];
+  for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + Math.PI * k / 10; p.push([rx * Math.cos(a), ry * Math.sin(a)]); }
+  return lathe(p, color, Object.assign({ segs: 20 }, o));
+}
+function buildGLB(parts) {
+  const S = 0.01, chunks = [], views = [], accs = [], meshes = [], mats = [], nodes = [];
+  let len = 0;
+  const push = (arr, target) => {
+    const bytes = new Uint8Array(arr.buffer); const pad = (4 - bytes.length % 4) % 4;
+    const out = new Uint8Array(bytes.length + pad); out.set(bytes);
+    views.push({ buffer: 0, byteOffset: len, byteLength: bytes.length, target });
+    chunks.push(out); len += out.length; return views.length - 1;
+  };
+  parts.forEach((p, i) => {
+    const pos = new Float32Array(p.pos.map(v => v * S)), nor = new Float32Array(p.nor);
+    const idx = new Uint16Array(p.idx);
+    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < pos.length; k++) { const a = k % 3; mn[a] = Math.min(mn[a], pos[k]); mx[a] = Math.max(mx[a], pos[k]); }
+    const vp = push(pos, 34962), vn = push(nor, 34962), vi = push(idx, 34963);
+    accs.push({ bufferView: vp, componentType: 5126, count: pos.length / 3, type: "VEC3", min: mn, max: mx });
+    accs.push({ bufferView: vn, componentType: 5126, count: nor.length / 3, type: "VEC3" });
+    accs.push({ bufferView: vi, componentType: 5123, count: idx.length, type: "SCALAR" });
+    mats.push({ pbrMetallicRoughness: { baseColorFactor: [...p.color, 1], metallicFactor: p.metal, roughnessFactor: p.rough }, doubleSided: true });
+    meshes.push({ primitives: [{ attributes: { POSITION: accs.length - 3, NORMAL: accs.length - 2 }, indices: accs.length - 1, material: i }] });
+    nodes.push({ mesh: i });
+  });
+  const json = JSON.stringify({
+    asset: { version: "2.0", generator: "cardapio-ar" }, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }],
+    nodes, meshes, materials: mats, accessors: accs, bufferViews: views, buffers: [{ byteLength: len }]
+  });
+  const jb = new TextEncoder().encode(json), jpad = (4 - jb.length % 4) % 4;
+  const jchunk = new Uint8Array(jb.length + jpad).fill(0x20); jchunk.set(jb);
+  const total = 12 + 8 + jchunk.length + 8 + len;
+  const out = new ArrayBuffer(total), dv = new DataView(out), u8 = new Uint8Array(out);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, jchunk.length, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(jchunk, 20);
+  let o = 20 + jchunk.length;
+  dv.setUint32(o, len, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8;
+  chunks.forEach(c => { u8.set(c, o); o += c.length; });
+  return new Blob([out], { type: "model/gltf-binary" });
+}
+
+/* ---------- Os pratos ---------- */
+function burger() {
+  const P = [];
+  P.push(lathe([[0, 0], [5.4, 0], [5.9, 0.7], [6, 1.4], [5.8, 2], [0, 2]], "#d9953a", { rough: .6 }));
+  P.push(lathe([[0, 2], [5.7, 2], [6, 2.6], [5.7, 3.5], [0, 3.5]], "#4a2a1a", { rough: .9 }));
+  P.push(disc(6.6, 0.25, 3.5, "#f2b21c", { rough: .4 }));
+  P.push(lathe([[0, 3.75], [6.6, 3.75], [7, 4.1], [6.5, 4.5], [0, 4.5]], "#4f9a2f", { rough: .8 }));
+  P.push(disc(5.8, 0.55, 4.5, "#d6321f", { rough: .45 }));
+  P.push(lathe([[0, 5.05], [5.9, 5.05], [6.2, 5.8], [5.9, 7], [4.7, 8.4], [2.6, 9.2], [0, 9.5]], "#dd9a3c", { rough: .55 }));
+  [[0, 3.2, 7.2], [1.5, 2.6, 7.9], [.8, -2.2, 8.2], [4.1, 0.5, 6.9], [-4, 1, 6.6], [-1.9, -2, 8.3], [2.6, -3.8, 7.3], [-3.2, -3.1, 7.2]]
+    .forEach(([x, z, y]) => P.push(ball(0.5, 0.28, "#f6e7c1", { x, y, z, segs: 12 })));
+  return P;
+}
+function pizza() {
+  const P = [];
+  P.push(lathe([[0, 0], [14, 0], [14.6, .5], [14.3, 1.3], [13, 1.2], [0, 1.2]], "#d9a252", { rough: .8 }));
+  P.push(disc(12.6, 0.4, 1.2, "#f3c33f", { rough: .5 }));
+  [[0, 0], [5, 2], [-4.5, 3], [2.5, -5.5], [-3, -5], [7.5, -3.5], [-8, -1], [6, 7], [-1.5, 8.5], [-7, 6.5], [9, 3]]
+    .forEach(([x, z]) => P.push(disc(1.9, 0.45, 1.6, "#a32a1d", { x, z, rough: .5, segs: 24 })));
+  [[3, 3], [-2, -2], [-6, 2.5], [5, -2], [0, 6], [-5, -6], [8, 0], [1, -8]]
+    .forEach(([x, z]) => P.push(ball(0.8, 0.45, "#1d1d1f", { x, z, y: 1.6, segs: 14, rough: .4 })));
+  [[-1.5, 2.5], [4, 6], [-6.5, -3], [3.5, -2.5], [-3.5, 7.5]]
+    .forEach(([x, z]) => P.push(ball(1.0, 0.25, "#6fa83a", { x, z, y: 1.65, segs: 14 })));
+  return P;
+}
+function shake() {
+  const P = [];
+  P.push(lathe([[0, 0], [3.2, 0], [4.3, 14], [0, 14]], "#f48fb1", { rough: .4 }));
+  P.push(lathe([[0, 14], [4.3, 14], [4.4, 14.6], [3.6, 15.4], [3.2, 16.6], [2.2, 17.8], [1.2, 18.8], [0, 19.3]], "#fff7f2", { rough: .6 }));
+  P.push(ball(1.1, 1.1, "#c2102e", { y: 20.2, segs: 20, rough: .2 }));
+  P.push(lathe([[0, 8], [0.35, 8], [0.35, 26], [0, 26]], "#ffffff", { x: 1.2, z: 0.4, segs: 12, rough: .4 }));
+  P.push(lathe([[0, 18], [0.36, 18], [0.36, 20], [0, 20]], "#d9391f", { x: 1.2, z: 0.4, segs: 12, rough: .4 }));
+  P.push(lathe([[0, 22], [0.36, 22], [0.36, 24], [0, 24]], "#d9391f", { x: 1.2, z: 0.4, segs: 12, rough: .4 }));
+  return P;
+}
+function pudim() {
+  const P = [];
+  P.push(lathe([[0, -0.8], [10, -0.8], [10.6, -0.4], [10.2, 0], [0, 0]], "#f5f5f2", { rough: .3 }));
+  P.push(lathe([[0, 0], [6.6, 0], [5.6, 7], [0, 7]], "#f0b84a", { rough: .35 }));
+  P.push(lathe([[0, 7], [5.6, 7], [5.5, 7.5], [3.6, 8.1], [0, 8.4]], "#6b2d10", { rough: .15 }));
+  P.push(lathe([[6.6, 0], [8.6, 0], [8.6, .45], [6.5, .45]], "#6b2d10", { rough: .15 }));
+  return P;
+}
+
+const MENU = [
+  { id: "burger", cat: "Lanches", name: "X-Burger da Casa", price: 32.9, build: burger,
+    desc: "Hambúrguer de 180 g, queijo, alface, tomate e pão com gergelim." },
+  { id: "pizza", cat: "Pizzas", name: "Pizza Calabresa", price: 54, build: pizza,
+    desc: "Calabresa fatiada, muçarela, azeitona e orégano. 8 fatias, 28 cm." },
+  { id: "shake", cat: "Bebidas", name: "Milkshake de Morango", price: 19.9, build: shake,
+    desc: "400 ml com chantilly e cereja." },
+  { id: "pudim", cat: "Sobremesas", name: "Pudim de Leite", price: 14.5, build: pudim,
+    desc: "Pudim individual com calda de caramelo." }
+];
+const urls = {};
+function modelUrl(m) { return urls[m.id] || (urls[m.id] = URL.createObjectURL(buildGLB(m.build()))); }
+const brl = v => "R$ " + v.toFixed(2).replace(".", ",");
+
+/* ---------- Interface ---------- */
+const list = document.getElementById("list"), chips = document.getElementById("chips");
+let filter = "Todos";
+function render() {
+  list.innerHTML = "";
+  MENU.filter(m => filter === "Todos" || m.cat === filter).forEach(m => {
+    const b = document.createElement("button");
+    b.className = "card"; b.type = "button";
+    b.innerHTML = '<div class="thumb"></div><div class="info"><span class="cat"></span><h2 class="name"></h2><p class="desc"></p><div class="row"><span class="price"></span><span class="tag">Ver em 3D</span></div></div>';
+    b.querySelector(".cat").textContent = m.cat;
+    b.querySelector(".name").textContent = m.name;
+    b.querySelector(".desc").textContent = m.desc;
+    b.querySelector(".price").textContent = brl(m.price);
+    const mv = document.createElement("model-viewer");
+    mv.setAttribute("src", modelUrl(m)); mv.setAttribute("alt", m.name);
+    mv.setAttribute("auto-rotate", ""); mv.setAttribute("environment-image", "neutral");
+    mv.setAttribute("camera-orbit", "30deg 65deg auto"); mv.setAttribute("interaction-prompt", "none");
+    mv.setAttribute("disable-zoom", ""); mv.setAttribute("shadow-intensity", "0.6");
+    b.querySelector(".thumb").appendChild(mv);
+    b.addEventListener("click", () => open(m));
+    list.appendChild(b);
+  });
+}
+function renderChips() {
+  chips.innerHTML = "";
+  ["Todos", ...new Set(MENU.map(m => m.cat))].forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = c; b.setAttribute("aria-pressed", String(c === filter));
+    b.addEventListener("click", () => { filter = c; renderChips(); render(); });
+    chips.appendChild(b);
+  });
+}
+const sheet = document.getElementById("sheet"), big = document.getElementById("big"), statusEl = document.getElementById("status");
+function open(m) {
+  big.setAttribute("src", modelUrl(m)); big.setAttribute("alt", m.name);
+  document.getElementById("s-name").textContent = m.name;
+  document.getElementById("s-price").textContent = brl(m.price);
+  document.getElementById("s-cat").textContent = m.cat;
+  document.getElementById("s-desc").textContent = m.desc;
+  statusEl.textContent = "AR funciona no Chrome (Android) e no Safari (iPhone).";
+  sheet.hidden = false; document.body.style.overflow = "hidden";
+  document.getElementById("close").focus();
+}
+function close() { sheet.hidden = true; document.body.style.overflow = ""; }
+document.getElementById("close").addEventListener("click", close);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(); });
+big.addEventListener("ar-status", e => {
+  if (e.detail.status === "failed") statusEl.textContent = "Não deu para abrir a AR aqui. Abra o link direto no Chrome (Android) ou Safari (iPhone), fora de outro app.";
+  if (e.detail.status === "session-started") statusEl.textContent = "Aponte a câmera para a mesa e toque no chão detectado.";
+});
+renderChips(); render();
+</script>
