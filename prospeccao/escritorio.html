@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escritório dos agentes</title>
+<style>body{margin:0;background:#14161c;color:#eee;font:15px system-ui;text-align:center}
+canvas{max-width:100%;height:auto;border-radius:12px}p{margin:10px}</style>
+<p id="modo">DEMONSTRAÇÃO: os agentes ainda não estão trabalhando de verdade.</p>
+<canvas id="c" width="900" height="520"></canvas>
+<script>
+const g = document.getElementById('c').getContext('2d');
+const voce = {x:450, y:430};
+const agentes = [
+ {id:'leads', nome:'Leads', cor:'#4ea1ff', mesa:{x:150,y:130}, texto:'Procurando empresas sem site'},
+ {id:'dor', nome:'Dor', cor:'#ffb347', mesa:{x:450,y:130}, texto:'Lendo os dados de cada lead'},
+ {id:'contato', nome:'Contato', cor:'#5fd38d', mesa:{x:750,y:130}, texto:'Preparando mensagens'}
+].map((a,i)=>({...a, x:a.mesa.x, y:a.mesa.y+140, fase:i*4}));
+function mesa(p, rotulo){ g.fillStyle='#8a6242'; g.fillRect(p.x-55,p.y,110,34);
+ g.fillStyle='#222'; g.fillRect(p.x-18,p.y-18,36,22); g.fillStyle='#ddd'; g.fillText(rotulo,p.x,p.y+52); }
+function boneco(a, andando, t){ const passo = andando ? Math.sin(t*10)*6 : 0;
+ g.fillStyle=a.cor; g.fillRect(a.x-12,a.y-8,24,28); g.fillRect(a.x-10,a.y+20,8,12+passo/2); g.fillRect(a.x+2,a.y+20,8,12-passo/2);
+ g.fillStyle='#f1c9a5'; g.beginPath(); g.arc(a.x,a.y-18,11,0,7); g.fill(); }
+function balao(a){ const w=g.measureText(a.texto).width+18, x=Math.max(w/2+4, Math.min(896-w/2, a.x));
+ g.fillStyle='#fff'; g.fillRect(x-w/2,a.y-62,w,24); g.fillStyle='#111'; g.fillText(a.texto,x,a.y-45); }
+let antes=0;
+function quadro(ms){ const t=ms/1000, dt=Math.min(.05,t-antes); antes=t;
+ g.fillStyle='#2b2f3a'; g.fillRect(0,0,900,520);
+ g.strokeStyle='#343947'; for(let x=0;x<900;x+=60) for(let y=0;y<520;y+=60) g.strokeRect(x,y,60,60);
+ g.font='14px system-ui'; g.textAlign='center';
+ agentes.forEach(a=>mesa(a.mesa,a.nome)); mesa(voce,'Sua mesa (Felipe)');
+ agentes.forEach((a,i)=>{ const visita=(t+a.fase)%12>8;
+  const alvo = visita ? {x:voce.x+(i-1)*90, y:voce.y-70} : {x:a.mesa.x, y:a.mesa.y+140};
+  const dx=alvo.x-a.x, dy=alvo.y-a.y, d=Math.hypot(dx,dy), andando=d>2;
+  if(andando){ const s=Math.min(d,170*dt); a.x+=dx/d*s; a.y+=dy/d*s; }
+  boneco(a,andando,t); balao(a); });
+ requestAnimationFrame(quadro); }
+requestAnimationFrame(quadro);
+async function ler(){ try{ const r=await fetch('dados/status.json',{cache:'no-store'}); if(!r.ok) return;
+ const s=await r.json(); agentes.forEach(a=>a.texto=s[a.id]?.texto || 'Aguardando');
+ document.getElementById('modo').textContent='Mostrando o último status gravado pelos agentes.'; }catch{} }
+ler(); setInterval(ler,3000);
+</script></html>
