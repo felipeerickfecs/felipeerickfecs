@@ -1822,12 +1822,36 @@ function OfficeScene({ isPlaying }: { isPlaying: boolean }) {
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
         <planeGeometry args={[14, 11]} />
-        <meshLambertMaterial color='#8d99b8' />
+        <meshLambertMaterial color='#d9b48a' />
       </mesh>
       <mesh position={[0, 1, -4.5]}>
         <boxGeometry args={[14, 2, 0.1]} />
-        <meshLambertMaterial color='#4a5578' />
+        <meshLambertMaterial color='#6c7ab8' />
       </mesh>
+
+      {/* Decoração: tapete, janelas, plantas e sofá */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.4]}>
+        <circleGeometry args={[2.1, 48]} />
+        <meshLambertMaterial color='#4c5fd5' />
+      </mesh>
+      {[-4.6, -1.55, 1.55, 4.6].map(x => (
+        <group key={x} position={[x, 1.15, -4.43]}>
+          <mesh><boxGeometry args={[2.2, 1.25, 0.04]} /><meshLambertMaterial color='#f4f1ea' /></mesh>
+          <mesh position={[0, 0, 0.03]}><boxGeometry args={[2.05, 1.1, 0.02]} /><meshLambertMaterial color='#8fd3ff' emissive='#5bb8f0' emissiveIntensity={0.5} /></mesh>
+          <mesh position={[0, 0, 0.05]}><boxGeometry args={[0.05, 1.1, 0.02]} /><meshLambertMaterial color='#f4f1ea' /></mesh>
+        </group>
+      ))}
+      {[[-5.8, -3.6], [5.8, -3.6], [-5.8, 2.8], [5.8, 2.8]].map(([x, z]) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.28, 0.2, 0.5, 16]} /><meshLambertMaterial color='#c96f4a' /></mesh>
+          <mesh position={[0, 0.75, 0]}><icosahedronGeometry args={[0.42, 1]} /><meshLambertMaterial color='#2f9e62' flatShading /></mesh>
+          <mesh position={[0.12, 1.1, 0]}><icosahedronGeometry args={[0.26, 1]} /><meshLambertMaterial color='#3fbf77' flatShading /></mesh>
+        </group>
+      ))}
+      <group position={[-4.6, 0, 0.3]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh position={[0, 0.22, 0]}><boxGeometry args={[2, 0.3, 0.8]} /><meshLambertMaterial color='#e8735a' /></mesh>
+        <mesh position={[0, 0.6, -0.32]}><boxGeometry args={[2, 0.55, 0.18]} /><meshLambertMaterial color='#e8735a' /></mesh>
+      </group>
 
       {/* Desks */}
       {AGENTS.map(a => (
