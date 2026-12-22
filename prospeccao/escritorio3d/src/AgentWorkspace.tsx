@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext, createContext, Component, useRef, useMemo, memo } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { AgentConfig, AgentWorkspaceProps, BrandingConfig, RoomType } from './types';
@@ -262,11 +262,11 @@ const ExecutiveDesk = memo(({ position }: { position: [number, number, number] }
       {/* Large L-shaped desk */}
       <mesh position={[0, 0.32, 0]} >
         <boxGeometry args={[1.0, 0.05, 0.5]} />
-        <meshLambertMaterial color='#1a0a00' />
+        <meshLambertMaterial color='#8a5a33' />
       </mesh>
       <mesh position={[-0.35, 0.32, -0.35]} >
         <boxGeometry args={[0.3, 0.05, 0.4]} />
-        <meshLambertMaterial color='#1a0a00' />
+        <meshLambertMaterial color='#8a5a33' />
       </mesh>
       {/* Gold edge trim */}
       <mesh position={[0, 0.35, 0.25]}>
@@ -283,7 +283,7 @@ const ExecutiveDesk = memo(({ position }: { position: [number, number, number] }
       {/* Dual monitors */}
       <mesh position={[-0.15, 0.48, -0.12]} >
         <boxGeometry args={[0.26, 0.18, 0.02]} />
-        <meshLambertMaterial color='#0a0a0a' />
+        <meshLambertMaterial color='#22242e' />
       </mesh>
       <mesh position={[-0.15, 0.48, -0.11]}>
         <boxGeometry args={[0.22, 0.14, 0.005]} />
@@ -291,7 +291,7 @@ const ExecutiveDesk = memo(({ position }: { position: [number, number, number] }
       </mesh>
       <mesh position={[0.15, 0.48, -0.12]} >
         <boxGeometry args={[0.26, 0.18, 0.02]} />
-        <meshLambertMaterial color='#0a0a0a' />
+        <meshLambertMaterial color='#22242e' />
       </mesh>
       <mesh position={[0.15, 0.48, -0.11]}>
         <boxGeometry args={[0.22, 0.14, 0.005]} />
@@ -300,11 +300,11 @@ const ExecutiveDesk = memo(({ position }: { position: [number, number, number] }
       {/* Executive chair */}
       <mesh position={[0, 0.22, 0.32]} >
         <boxGeometry args={[0.22, 0.04, 0.22]} />
-        <meshLambertMaterial color='#1a0a00' />
+        <meshLambertMaterial color='#8a5a33' />
       </mesh>
       <mesh position={[0, 0.38, 0.42]}>
         <boxGeometry args={[0.22, 0.28, 0.04]} />
-        <meshLambertMaterial color='#1a0a00' />
+        <meshLambertMaterial color='#8a5a33' />
       </mesh>
     </group>
   );
@@ -317,26 +317,26 @@ const Desk = memo(({ position }: { position: [number, number, number] }) => {
       {/* Desk surface at waist height (0.5) for 1.3-unit character */}
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[1.0, 0.04, 0.6]} />
-        <meshLambertMaterial color='#1c1c2e' />
+        <meshLambertMaterial color='#4a4f6a' />
       </mesh>
       {/* Desk legs */}
       {[[-0.45, -0.25], [0.45, -0.25], [-0.45, 0.25], [0.45, 0.25]].map(([dx, dz], i) => (
         <mesh key={i} position={[dx as number, 0.24, dz as number]}>
           <boxGeometry args={[0.04, 0.5, 0.04]} />
-          <meshLambertMaterial color='#2a2a4a' />
+          <meshLambertMaterial color='#5b6283' />
         </mesh>
       ))}
       {/* Office chair behind desk */}
       <group position={[0, 0, 0.5]}>
-        <mesh position={[0, 0.35, 0]}><boxGeometry args={[0.35, 0.04, 0.35]} /><meshLambertMaterial color='#1a1a2e' /></mesh>
-        <mesh position={[0, 0.58, 0.16]}><boxGeometry args={[0.33, 0.42, 0.04]} /><meshLambertMaterial color='#1a1a2e' /></mesh>
-        <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[0.02, 0.02, 0.3, 8]} /><meshLambertMaterial color='#2a2a4a' /></mesh>
-        <mesh position={[0, 0.02, 0]}><cylinderGeometry args={[0.15, 0.15, 0.03, 8]} /><meshLambertMaterial color='#2a2a4a' /></mesh>
+        <mesh position={[0, 0.35, 0]}><boxGeometry args={[0.35, 0.04, 0.35]} /><meshLambertMaterial color='#4a4f6a' /></mesh>
+        <mesh position={[0, 0.58, 0.16]}><boxGeometry args={[0.33, 0.42, 0.04]} /><meshLambertMaterial color='#4a4f6a' /></mesh>
+        <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[0.02, 0.02, 0.3, 8]} /><meshLambertMaterial color='#5b6283' /></mesh>
+        <mesh position={[0, 0.02, 0]}><cylinderGeometry args={[0.15, 0.15, 0.03, 8]} /><meshLambertMaterial color='#5b6283' /></mesh>
       </group>
       {/* Monitor */}
       <mesh position={[0, 0.72, -0.15]}>
         <boxGeometry args={[0.4, 0.28, 0.02]} />
-        <meshLambertMaterial color='#0a0a0a' />
+        <meshLambertMaterial color='#22242e' />
       </mesh>
       <mesh position={[0, 0.72, -0.14]}>
         <boxGeometry args={[0.36, 0.24, 0.005]} />
@@ -344,17 +344,17 @@ const Desk = memo(({ position }: { position: [number, number, number] }) => {
       </mesh>
       <mesh position={[0, 0.56, -0.15]}>
         <boxGeometry args={[0.06, 0.08, 0.06]} />
-        <meshLambertMaterial color='#0a0a0a' />
+        <meshLambertMaterial color='#22242e' />
       </mesh>
       {/* Keyboard */}
       <mesh position={[0, 0.522, 0.05]}>
         <boxGeometry args={[0.22, 0.01, 0.08]} />
-        <meshStandardMaterial color='#1a1a2e' roughness={0.6} />
+        <meshStandardMaterial color='#4a4f6a' roughness={0.6} />
       </mesh>
       {/* Mouse */}
       <mesh position={[0.2, 0.522, 0.08]}>
         <boxGeometry args={[0.04, 0.015, 0.06]} />
-        <meshStandardMaterial color='#1a1a2e' roughness={0.5} />
+        <meshStandardMaterial color='#4a4f6a' roughness={0.5} />
       </mesh>
       {/* Coffee mug */}
       <group position={[-0.3, 0.52, 0.1]}>
@@ -370,7 +370,7 @@ const Desk = memo(({ position }: { position: [number, number, number] }) => {
       {/* Desk phone */}
       <mesh position={[0.3, 0.522, -0.1]}>
         <boxGeometry args={[0.1, 0.025, 0.14]} />
-        <meshStandardMaterial color='#1a1a2e' roughness={0.4} />
+        <meshStandardMaterial color='#4a4f6a' roughness={0.4} />
       </mesh>
       {/* Notepad */}
       <mesh position={[-0.2, 0.522, -0.08]}>
@@ -1249,15 +1249,15 @@ function AgentCharacter({ name, color, skinColor, status, role, deskPos, isPlayi
       </group>
 
       {/* Name tag + Speech bubble */}
-      <Html position={[0, 1.55, 0]} center distanceFactor={7} zIndexRange={[10, 0]}>
+      <Html position={[0, isBoss ? 1.8 : 1.65, 0]} center distanceFactor={6} zIndexRange={[10, 0]}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           {/* Speech bubble */}
           <div style={{
-            background: 'rgba(0,0,0,0.85)', borderRadius: 8, padding: '3px 10px',
+            background: '#ffffff', borderRadius: 10, padding: '3px 10px',
             border: `1px solid ${color}33`, maxWidth: 240,
             boxShadow: `0 0 8px ${color}22`,
           }}>
-            <span style={{ color: '#94a3b8', fontSize: 8, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', lineHeight: 1.3 }}>
+            <span style={{ color: '#111526', fontSize: 9, fontWeight: 600, fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', lineHeight: 1.3 }}>
               {speechMsg}
             </span>
           </div>
@@ -1274,7 +1274,6 @@ function AgentCharacter({ name, color, skinColor, status, role, deskPos, isPlayi
               {isBoss ? '👑 ' : ''}{name}
             </span>
           </div>
-          <span style={{ color: '#64748b', fontSize: 8, fontWeight: 500, fontFamily: 'Inter, sans-serif' }}>{role}</span>
         </div>
       </Html>
 
@@ -1789,6 +1788,15 @@ const Visitors = memo(() => (
 ));
 
 // ─── Main Scene ───────────────────────────────────────────────────────────────
+// liga sombras em todos os objetos da cena
+function Sombras() {
+  const { scene } = useThree();
+  useEffect(() => {
+    scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.geometry.type !== 'PlaneGeometry'; o.receiveShadow = true; } });
+  });
+  return null;
+}
+
 function OfficeScene({ isPlaying }: { isPlaying: boolean }) {
   const { agents } = useContext(WorkspaceContext);
   const AGENTS = useMemo(() => buildAgentList(agents), [agents]);
@@ -1816,9 +1824,9 @@ function OfficeScene({ isPlaying }: { isPlaying: boolean }) {
   return (
     <>
       <ambientLight ref={ambientRef} intensity={0.5} />
-      <directionalLight ref={sunRef} position={[10, 15, 10]} intensity={0.8} />
-      <directionalLight position={[-19, 15, 0]} intensity={0.6} />
-      <directionalLight position={[19, 15, 0]} intensity={0.6} />
+      <directionalLight ref={sunRef} position={[5, 9, 4]} intensity={0.8} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-bias={-0.0005} />
+      <directionalLight position={[-19, 15, 0]} intensity={0.35} />
+      <directionalLight position={[19, 15, 0]} intensity={0.35} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
         <planeGeometry args={[14, 11]} />
@@ -1853,6 +1861,24 @@ function OfficeScene({ isPlaying }: { isPlaying: boolean }) {
         <mesh position={[0, 0.6, -0.32]}><boxGeometry args={[2, 0.55, 0.18]} /><meshLambertMaterial color='#e8735a' /></mesh>
       </group>
 
+      <Sombras />
+      <Html><span /></Html>{/* o primeiro Html da cena não aparece; este ocupa o lugar */}
+      {/* paredes laterais, rodapé, assoalho e café */}
+      {[-7, 7].map(x => (
+        <mesh key={x} position={[x, 0.55, 0]}><boxGeometry args={[0.12, 1.1, 9]} /><meshLambertMaterial color='#59669f' /></mesh>
+      ))}
+      {Array.from({ length: 13 }, (_, i) => -6 + i).map(x => (
+        <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, -0.005, 0]}><planeGeometry args={[0.02, 9]} /><meshBasicMaterial color='#b8946c' /></mesh>
+      ))}
+      <group position={[4.8, 0, 0.4]}>
+        <mesh position={[0, 0.35, 0]}><boxGeometry args={[0.7, 0.7, 1.4]} /><meshLambertMaterial color='#f4f1ea' /></mesh>
+        <mesh position={[0, 0.9, -0.2]}><boxGeometry args={[0.45, 0.4, 0.45]} /><meshLambertMaterial color='#2b2f3d' /></mesh>
+        <mesh position={[0, 0.78, 0.35]}><cylinderGeometry args={[0.08, 0.07, 0.16, 16]} /><meshLambertMaterial color='#e8735a' /></mesh>
+      </group>
+      <Html position={[0, 1.85, -4.35]} center distanceFactor={7} zIndexRange={[5, 0]}>
+        <div style={{ background: '#111526', color: '#fff', padding: '6px 18px', borderRadius: 8, fontWeight: 800, fontSize: 18, whiteSpace: 'nowrap', border: '2px solid #d4af37' }}>1º ANDAR · PROSPECÇÃO</div>
+      </Html>
+
       {/* Desks */}
       {AGENTS.map(a => (
         a.isBoss
@@ -1860,7 +1886,6 @@ function OfficeScene({ isPlaying }: { isPlaying: boolean }) {
           : <Desk key={a.id} position={a.desk} />
       ))}
 
-      <Html><span /></Html>{/* o primeiro Html da cena não aparece; este ocupa o lugar */}
       {/* Agents */}
       {AGENTS.map(a => (
         <AgentCharacter
@@ -1950,6 +1975,7 @@ export default function AgentWorkspace({
         }}
       >
         <Canvas
+          shadows
           camera={{ position: [0, 5.5, 7], fov: 45 }}
           style={{ width: '100%', height: '100%' }}
         >
