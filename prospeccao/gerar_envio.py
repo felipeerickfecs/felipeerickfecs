@@ -6,16 +6,9 @@ from urllib.parse import quote
 D = Path(__file__).parent / "dados"
 DO_RAMO = {"ar-condicionado": r"refrig|condicionado|clim|frio|arcon|\bar\b|air|\bmr\b",
            "turismo": r"tur|tour|transfer|recept|b[uú]g+y|passeio|viag|viaj|excurs|jangad|trip"}
-OFERTA = {"ar-condicionado": "um site simples, para quem procura ar-condicionado em Maceió achar vocês e chamar no WhatsApp",
-          "turismo": "um site simples, para o turista ver os passeios e reservar pelo WhatsApp"}
-
-
 def mensagem(x):
-    nota = float(x["nota"] or 0)
-    elogio = (f", com nota {x['nota']} em {x['avaliacoes']} avaliações"
-              if nota >= 4.5 and int(x["avaliacoes"] or 0) >= 10 else "")
-    return (f"Oi! Aqui é o Felipe, da Lucky Systems. Vi a {x['nome']} no Google{elogio}, e não achei um site de vocês. "
-            f"Posso te mostrar uma ideia de {OFERTA[x['nicho']].removeprefix('um ')}? Se preferir não receber, é só avisar.")
+    # só a abertura; o resto do funil está em ../funil.md
+    return f"Oi, tudo bem? É da {x['nome'].split(' - ')[0].split(' | ')[0]}?"
 
 
 leads = list(csv.DictReader((D / "leads.csv").open(encoding="utf-8")))
