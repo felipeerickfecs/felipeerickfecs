@@ -1,9 +1,8 @@
 """Busca empresas sem site no Google Maps pela Apify e grava dados/leads.csv."""
-import csv, json, os, urllib.request
+import csv, json, os, time, urllib.request
 from pathlib import Path
 
-URL = ("https://api.apify.com/v2/acts/compass~crawler-google-places/"
-       "run-sync-get-dataset-items?maxTotalChargeUsd={}")
+API = "https://api.apify.com/v2/"
 BUSCAS = {"ar-condicionado": ["instalação de ar condicionado", "manutenção de ar condicionado"],
           "turismo": ["passeios turísticos", "transfer turístico"]}
 TETO_USD = 2.4  # por nicho; os dois ficam abaixo dos US$ 5 grátis
@@ -13,11 +12,20 @@ def buscar(termos):
     corpo = {"searchStringsArray": termos, "locationQuery": "Maceió, Alagoas, Brasil",
              "maxCrawledPlacesPerSearch": 60, "language": "pt-BR",
              "website": "withoutWebsite", "skipClosedPlaces": True}
+    run = chamar(f"acts/compass~crawler-google-places/runs?maxTotalChargeUsd={TETO_USD}", corpo)["data"]
+    while run["status"] in ("READY", "RUNNING", "TIMING-OUT", "ABORTING"):
+        time.sleep(5)
+        run = chamar(f"actor-runs/{run['id']}?waitForFinish=60")["data"]
+    print("busca:", run["status"], "custo US$", run.get("usageTotalUsd"))
+    return chamar(f"datasets/{run['defaultDatasetId']}/items?clean=true")
+
+
+def chamar(caminho, corpo=None):
     cab = {"Content-Type": "application/json"}
     if os.environ.get("APIFY_TOKEN"):
         cab["Authorization"] = "Bearer " + os.environ["APIFY_TOKEN"]
-    req = urllib.request.Request(URL.format(TETO_USD), json.dumps(corpo).encode(), cab)
-    with urllib.request.urlopen(req, timeout=320) as r:
+    dados = json.dumps(corpo).encode() if corpo else None
+    with urllib.request.urlopen(urllib.request.Request(API + caminho, dados, cab), timeout=120) as r:
         return json.load(r)
 
 
